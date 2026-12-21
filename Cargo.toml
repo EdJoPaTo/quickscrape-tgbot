@@ -23,10 +23,10 @@ lto = true
 
 [dependencies]
 anyhow = "1"
-chrono = { version = "0.4", default-features = false }
 frankenstein = { version = "0.54", features = ["client-ureq"] }
 lazy-regex = "3"
 scraper = "0.29"
 serde_json = "1"
 tempfile = "3"
+time = { version = "0.3", default-features = false }
 ureq = "3"

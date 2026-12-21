@@ -1,11 +1,11 @@
 use std::fmt::Write as _;
 
 use anyhow::Context as _;
-use chrono::{DateTime, Utc};
 use frankenstein::TelegramApi as _;
 use frankenstein::methods::{SendAudioParams, SendMessageParams, SendPhotoParams};
 use scraper::Html;
 use serde_json::Value;
+use time::UtcDateTime;
 
 use crate::macros::selector;
 use crate::single::Single as _;
@@ -226,7 +226,7 @@ fn deep_get<'json, const N: usize>(
     Some(json)
 }
 
-fn parse_timestamp(value: &Value) -> Option<DateTime<Utc>> {
+fn parse_timestamp(value: &Value) -> Option<UtcDateTime> {
     let unix_timestamp = match value {
         Value::Number(number) => number.as_i64(),
         Value::String(str) => str.parse().ok(),
@@ -235,7 +235,7 @@ fn parse_timestamp(value: &Value) -> Option<DateTime<Utc>> {
     if unix_timestamp == 0 {
         return None;
     }
-    DateTime::from_timestamp(unix_timestamp, 0)
+    UtcDateTime::from_unix_timestamp(unix_timestamp).ok()
 }
 
 fn extract_json(html: &str) -> anyhow::Result<Value> {
@@ -260,11 +260,11 @@ fn znd_has_parseable_json() {
 
 #[test]
 fn parse_timestamp_works() {
-    let expected = chrono::NaiveDate::from_ymd_opt(2025, 1, 19)
+    let expected = time::Date::from_calendar_date(2025, time::Month::January, 19)
         .unwrap()
-        .and_hms_opt(16, 53, 21)
+        .with_hms(16, 53, 21)
         .unwrap()
-        .and_utc();
+        .as_utc();
     assert_eq!(parse_timestamp(&0.into()), None);
     assert_eq!(parse_timestamp(&Value::String("0".to_owned())), None);
     assert_eq!(parse_timestamp(&1_737_305_601.into()), Some(expected));
